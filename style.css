@@ -1,8 +1,61 @@
-:root { color-scheme: dark; }
-body { margin: 0; background: #1c1412; color: #f3e6d8; font: 1.125rem/1.6 ui-rounded, system-ui, sans-serif; }
-main, footer { max-width: 38rem; margin: 0 auto; padding: 1.5rem; }
-h1 { font-size: 2rem; line-height: 1.2; color: #ffd9a0; }
-h2 { font-size: 1.2rem; margin: 2rem 0 .25rem; color: #ffd9a0; }
-a { color: #ffbf80; }
-nav a { margin-right: 1.25rem; }
-footer { font-size: .95rem; color: #cdb9a8; }
+:root {
+  color-scheme: dark;
+  --ink: #fff1d9;
+  --muted: #e1c5ba;
+  --gold: #ffc481;
+  --edge: #584047;
+  background: #20171f;
+  color: var(--ink);
+  font: 112.5%/1.55 ui-rounded, "Avenir Next", system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: radial-gradient(ellipse at 10% 0%, #45292f, transparent 43rem) }
+a { color: var(--gold); text-underline-offset: .21em }
+a:hover { color: white }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px }
+nav, main, footer { width: min(64rem, 90%); margin: auto }
+nav, footer { display: flex; gap: clamp(.8rem, 3vw, 2rem); align-items: center }
+nav { padding: .8rem 0 }
+nav a { display: flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-weight: 600 }
+nav a[aria-current], nav a:hover { color: var(--gold); text-decoration: underline }
+nav a:first-child { margin-right: auto; gap: .6rem; font-weight: 850; font-size: 1.28rem; letter-spacing: -.04em; text-decoration: none }
+nav img { width: 2.4rem; height: auto; border-radius: 24% }
+h1, h2, p { margin: 0 }
+h1, h2 { line-height: 1.04; letter-spacing: -.045em; text-wrap: balance; font-weight: 850 }
+h1 { font-size: clamp(2.35rem, 5vw, 4.1rem) }
+h2 { font-size: clamp(1.5rem, 3vw, 2.4rem) }
+p { color: var(--muted); margin-top: 1em; text-wrap: pretty }
+.hero { text-align: center; padding: clamp(2rem, 5vw, 4rem) 0 1rem }
+.hero p { max-width: 38rem; margin: 1rem auto 0; font-size: 1.13rem }
+.hero img { display: block; width: 100%; height: clamp(13rem, 35vw, 26rem); object-fit: cover; border-radius: 1.6rem; margin-top: 2rem }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.7rem, 3vw, 2rem); margin-top: 1rem }
+.gallery img { width: 100%; height: auto; border-radius: 1rem; display: block }
+article { max-width: 40rem; margin: 3rem auto 0; padding-bottom: 2rem }
+article h2 { margin-top: 1.5em; font-size: 1.4rem }
+article p:first-of-type { font-size: 1.17rem; color: var(--ink) }
+details { border-top: 1px solid var(--edge); padding-block: .5rem }
+details:first-of-type { margin-top: 2rem }
+details p { margin: .25rem 0 1rem }
+summary { cursor: pointer; font-size: 1.08rem; font-weight: 700; padding: .62rem 0 }
+summary::marker { color: var(--gold) }
+footer { border-top: 1px solid var(--edge); margin-top: 3rem; padding: 1.35rem 0 2rem; font-size: .9rem; color: var(--muted); flex-wrap: wrap }
+footer span { margin-right: auto }
+@media(min-width: 641px) {
+  .gallery:has(img:nth-child(7)) { grid-template-columns: repeat(12, minmax(0, 1fr)) }
+  .gallery:has(img:nth-child(7)) img { grid-column: span 4 }
+  .gallery:has(img:nth-child(7)) img:nth-child(n+4) { grid-column: span 3 }
+}
+@media(max-width: 640px) {
+  nav { font-size: .9rem; gap: .75rem }
+  nav a:first-child { font-size: 1.03rem }
+  nav img { width: 1.95rem }
+  .gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .8rem }
+  .gallery img { flex: 0 0 69%; width: 69%; scroll-snap-align: center }
+  article { margin-top: 2rem }
+  .hero p { font-size: 1rem }
+}
+@media(max-width: 380px) {
+  nav img { display: none }
+  nav a:first-child { font-size: .95rem }
+  footer span { width: 100% }
+}
