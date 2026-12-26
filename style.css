@@ -27,7 +27,7 @@ h2 { font-size: clamp(1.5rem, 3vw, 2.4rem) }
 p { color: var(--muted); margin-top: 1em; text-wrap: pretty }
 .hero { text-align: center; padding: clamp(2rem, 5vw, 4rem) 0 1rem }
 .hero p { max-width: 38rem; margin: 1rem auto 0; font-size: 1.13rem }
-.hero img { display: block; width: 100%; height: clamp(13rem, 35vw, 26rem); object-fit: cover; border-radius: 1.6rem; margin-top: 2rem }
+.hero img { display: block; width: 100%; height: clamp(13rem, 35vw, 26rem); object-fit: cover; object-position: center 86%; border-radius: 1.6rem; margin-top: 2rem }
 .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.7rem, 3vw, 2rem); margin-top: 1rem }
 .gallery img { width: 100%; height: auto; border-radius: 1rem; display: block }
 article { max-width: 40rem; margin: 3rem auto 0; padding-bottom: 2rem }
