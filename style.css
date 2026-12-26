@@ -41,9 +41,10 @@ summary::marker { color: var(--gold) }
 footer { border-top: 1px solid var(--edge); margin-top: 3rem; padding: 1.35rem 0 2rem; font-size: .9rem; color: var(--muted); flex-wrap: wrap }
 footer span { margin-right: auto }
 @media(min-width: 641px) {
-  .gallery:has(img:nth-child(7)) { grid-template-columns: repeat(12, minmax(0, 1fr)) }
-  .gallery:has(img:nth-child(7)) img { grid-column: span 4 }
-  .gallery:has(img:nth-child(7)) img:nth-child(n+4) { grid-column: span 3 }
+  .gallery:has(img:nth-child(7):last-child) { grid-template-columns: repeat(12, minmax(0, 1fr)) }
+  .gallery:has(img:nth-child(7):last-child) img { grid-column: span 4 }
+  .gallery:has(img:nth-child(7):last-child) img:nth-child(n+4) { grid-column: span 3 }
+  .gallery:has(img:nth-child(8)) { grid-template-columns: repeat(4, 1fr) }
 }
 @media(max-width: 640px) {
   nav { font-size: .9rem; gap: .75rem }
