@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 332">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4b2d44"/><stop offset="1" stop-color="#93585b"/></linearGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#ffc89e" opacity=".23"/></pattern>
+</defs>
+<rect width="540" height="332" fill="url(#sky)"/><rect width="540" height="332" fill="url(#grid)"/>
+<circle cx="386" cy="86" r="36" fill="#ffd192"/>
+<path d="M0 268q45-15 90 0t90 0t90 0t90 0t90 0t90 0V332H0" fill="#315161"/>
+<path d="M77 224H466L414 285H127Z" fill="#213547"/><path d="M77 224H466" stroke="#d9a579" stroke-width="13" stroke-linecap="round"/>
+<path d="M260 221H419V151H260Z" fill="#ab7052"/><path d="M256 150H422" stroke="#f1b777" stroke-width="12" stroke-linecap="round"/>
+<g fill="none" stroke="#ffdcad" stroke-width="2" stroke-dasharray="6 6"><path d="M420 150A160 160 0 0 0 277 309" transform="rotate(90 420 150)"/><path d="M419 150V31"/></g>
+<path d="M194 193Q251 179 263 117Q284 52 354 73Q317 90 323 119Q316 210 207 210" fill="#ec8951"/>
+<path d="M275 93Q303 56 354 73Q320 90 323 119L302 108L303 122Z" fill="#ffe8bf"/>
+<path d="M208 194L265 149L302 108L275 93M265 149L316 146L302 108L322 119M265 149L276 188L316 146M265 149L257 137" stroke="#743c42" opacity=".55" stroke-width="2" fill="none"/>
+<path d="M151 212Q145 131 188 124Q232 123 231 212Z" fill="#eb9555"/>
+<path d="M129 115L126 55L169 80Q185 76 206 81L243 54L237 116Q233 154 185 157Q137 154 129 115" fill="#f59454"/>
+<path d="M128 113Q154 109 184 137Q215 109 238 113Q228 157 184 157Q140 153 128 113" fill="#ffe9c7"/>
+<path d="M153 155Q189 165 221 155" stroke="#72bcb0" stroke-width="15" stroke-linecap="round"/>
+<g fill="#352539"><circle cx="158" cy="111" r="5"/><circle cx="210" cy="111" r="5"/><path d="M176 133Q185 129 193 133L184 142Z"/></g>
+<path d="M133 215h32m36 0h32M70 299h62m216 7h52m-191-10h28" stroke="#86bbbd" stroke-width="6" stroke-linecap="round"/>
+<circle cx="420" cy="150" r="7" fill="#4b2d44" stroke="#ffe0a4" stroke-width="3"/>
+</svg>

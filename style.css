@@ -60,3 +60,8 @@ footer span { margin-right: auto }
   nav a:first-child { font-size: .95rem }
   footer span { width: 100% }
 }
+@media(max-width: 520px) {
+  nav { flex-wrap: wrap; column-gap: .75rem; row-gap: 0; font-size: .84rem }
+  nav a:first-child { flex-basis: 100% }
+  nav img { display: block; width: 1.8rem }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Cozy Toybox Engineering</title><id>https://cozy.danielyang.dev/blog/</id>
+<link href="https://cozy.danielyang.dev/blog/"/><link rel="self" href="https://cozy.danielyang.dev/blog/feed.xml"/>
+<author><name>Cozy Toybox</name></author><updated>2026-12-29T13:42:00Z</updated>
+<entry><title>Four seconds of rendering in a six-minute build</title><link href="https://cozy.danielyang.dev/blog/four-seconds/"/><id>https://cozy.danielyang.dev/blog/four-seconds/</id><updated>2026-12-29T13:42:00Z</updated><summary>We timed 44 pictures of a harbor and found most of the wait happened before the first frame. To find out whether we could share a build, we had to compare a splash with itself.</summary></entry>
+<entry><title>The fox, the hatch and 828 frames</title><link href="https://cozy.danielyang.dev/blog/fox-and-hatch/"/><id>https://cozy.danielyang.dev/blog/fox-and-hatch/</id><updated>2026-12-29T13:42:00Z</updated><summary>A fox’s tail poked through a fishing boat’s hatch. A tiny adjustment fixed every pose in our first test. Opening the hatch told a different story.</summary></entry>
+</feed>

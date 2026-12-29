@@ -1,0 +1,36 @@
+body {background:radial-gradient(ellipse at 15% 0,#482a35,transparent 36rem),#20171f}
+nav {border-bottom:1px solid var(--edge)}
+.mast {padding:clamp(2.5rem,6vw,5rem) 0 2.5rem}
+.kicker, .meta {font-size:.76rem;font-weight:720;letter-spacing:.095em;text-transform:uppercase;color:var(--gold)}
+.mast h1, article h1 {font-family:Georgia,serif;font-weight:normal;font-size:clamp(2.65rem,6.6vw,5.1rem);line-height:1.04;margin:.2em 0}
+.mast p {margin-top:.7rem;font-size:1.12rem;max-width:38rem}
+.meta {display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.meta time {color:var(--muted);letter-spacing:.025em;font-weight:500;text-transform:none;font-size:.87rem}
+.story {color:inherit;display:grid;gap:clamp(1.6rem,4.5vw,3.7rem);grid-template-columns: .96fr 1.04fr;align-items:center;border-top:1px solid var(--edge);padding:2.35rem 0;text-decoration:none}
+.story img {display:block;border-radius:1rem;width:100%;height:auto}
+.story h2 {font-size:clamp(1.7rem,3.1vw,2.45rem);line-height:1.12;margin-top:.6rem}
+.story p {margin:.75em 0}
+.read {color:var(--gold);font-weight:650;font-size:.92rem}
+.story:hover .read {text-decoration:underline}
+article {max-width:39rem;padding:0;margin:clamp(2rem,5vw,4rem) auto}
+article h1 {font-size:clamp(2.35rem,5vw,3.75rem);margin:.35em 0 .5em}
+article header img {display:block;width:100%;height:auto;border-radius:1rem;margin:1.75rem 0 2rem}
+article h2 {font-size:1.52rem;line-height:1.17;margin-top:1.9em}
+article p, article li {font-size:1.04rem;line-height:1.75;color:#f0dcd1}
+article a {overflow-wrap:anywhere}
+article code {font-size:.87em;overflow-wrap:anywhere}
+figure {margin:2rem 0;border-block:1px solid var(--edge);padding:1.4rem 0}
+figcaption {font-size:.92rem;color:var(--muted);margin-top:1rem}
+.measure {display:flex;justify-content:space-between;gap:.6rem;font-size:.9rem;font-variant-numeric:tabular-nums;align-items:baseline}
+.track {height:.58rem;background:#4a3641;overflow:hidden;border-radius:1rem;margin:.35rem 0 1rem}
+.track span {display:block;height:100%;background:var(--gold)}
+.track:last-of-type span {background:#88d5ca}
+.more {max-width:39rem;margin:auto;border-top:1px solid var(--edge);padding-top:1.5rem}
+.more a {display:block;width:fit-content;margin:.6rem 0}
+footer {margin-top:2rem}
+@media(max-width:720px){
+.story {grid-template-columns:1fr;gap:1.25rem;padding:1.75rem 0}
+.meta {gap:.6rem}
+.mast {padding-bottom:1.8rem}
+article p,article li {font-size:1rem}
+}

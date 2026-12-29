@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Four seconds of rendering in a six-minute build · Cozy Toybox</title>
+<meta name="description" content="We timed 44 pictures of a harbor and found most of the wait happened before the first frame. To find out whether we could share a build, we had to compare a splash with itself.">
+<link rel="icon" href="../../icon.png">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../blog/journal.css">
+<link rel="alternate" type="application/atom+xml" title="Cozy Toybox Engineering" href="../../blog/feed.xml">
+</head>
+<body>
+<nav aria-label="Main"><a href="../../index.html"><img src="../../icon.png" width="144" height="144" alt="">Cozy Toybox</a><a href="../../blog/" aria-current="true">Blog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></nav>
+<main>
+<article>
+<header><div class="meta">Build performance <time datetime="2026-12-29">Dec 29, 2026</time></div><h1>Four seconds of rendering in a six-minute build</h1><img src="../frames.svg" width="540" height="332" alt="Overlapping pictures of a seal balancing a ball."></header>
+<p>Tap the rocks in Cozy Toybox's harbor and a seal sends up a little spray. To check what happens next, we ask a Mac to draw the scene offscreen at a series of moments. Why did it take nearly six minutes to get 44 pictures?</p>
+
+<p>We put a clock around each step. Compiling <code>Core</code>, the library that holds the game rules, took 91.73 seconds from a cold start. Compiling <code>Shots</code>, the program that draws the pictures, took another 250.44 seconds. The program itself finished in 3.96 seconds.</p>
+
+<p>Even a renderer that worked instantly would have saved us less than four seconds on that run.</p>
+
+<h2>Merging two rendering checks</h2>
+
+<p>We also draw the 12 game tiles on the home screen and compare them with the pictures we ship. Both checks need access to the game's artwork. In our build script, each check supplied its own small Swift file telling the app what to draw. We compiled that file together with hundreds of app files, with whole-module optimization turned on. Changing the instructions meant compiling the whole group again.</p>
+
+<p>What if we compiled both sets of instructions once and picked one at launch? We called the original program <code>A</code> and the combined one <code>B</code>. Both linked the same copy of <code>Core</code>. Compiling B took 247.45 seconds, close to the cost of compiling A alone. That gave us a reason to investigate further.</p>
+
+<h2>Testing parity with an interleaved run</h2>
+
+<p>An earlier single check showed pixel differences between a baseline run and a merged binary. One pair of runs cannot separate a code change from launch-to-launch drift in the scene itself.</p>
+
+<p>We ran A, B, B, A on the same Mac with the same compiler and SDK. That put a control at each end of the experiment. Each launch wrote 44 fresh images, taking between 3.59 and 3.96 seconds. All 176 images passed the file and brightness checks. B also checked all 12 home-screen tiles in 5.69 seconds.</p>
+
+<figure>
+<div class="measure"><span>Compile the game rules</span><strong>91.73 s</strong></div><div class="track" aria-hidden="true"><span style="width:26.502%"></span></div>
+<div class="measure"><span>Compile the preview tool</span><strong>250.44 s</strong></div><div class="track" aria-hidden="true"><span style="width:72.354%"></span></div>
+<div class="measure"><span>Render 44 pictures</span><strong>3.96 s</strong></div><div class="track" aria-hidden="true"><span style="width:1.144%"></span></div>
+<figcaption>Seconds spent in three timed steps of the original run. Each bar uses the same 346.13-second scale.</figcaption></figure>
+
+<h2>What the control revealed</h2>
+
+<p>Comparing <code>A1</code> directly against <code>B1</code> shows 37 of 44 frames differing across 111,933 pixel locations. Taken alone, that looks like a regression in <code>B</code>.</p>
+
+<p>Then we compared A with itself. Two launches of the same executable differed in 36 of 44 frames, across 102,139 pixel locations. Seven frames matched exactly across all four launches. Those included all five pictures we'd picked in advance to check the scene before the first tap.</p>
+
+<p>One picture deserved a closer look. Late in the wave animation in calm mode, the two original runs agreed on every pixel. The first combined run differed from the original at six pixels, the second at three, in different places.</p>
+
+<h2>Isolating random splashes next</h2>
+
+<p>A splash can send droplets in slightly different directions on each run. That makes it a plausible explanation for some of the differences. Two runs per program give us too little evidence to explain the rest. We've kept the two checks separate for now.</p>
+
+<p>The next experiment would give the splash particles a repeatable sequence of random numbers and hold the rest of the scene still. We'd repeat the same four launches and look for differences that consistently follow the program we ran. We'd also keep a separate check with the water moving freely. A perfectly repeatable harbor is useful for comparing builds, but we still want to see the one players visit.</p>
+</article>
+<aside class="more" aria-label="More engineering notes"><div class="kicker">Read next</div>
+<a href="../fox-and-hatch/">The fox, the hatch and 828 frames →</a>
+<a href="../">All engineering notes</a></aside>
+</main>
+<footer><span>© 2026 Cozy Toybox</span><a href="../../blog/feed.xml">Atom feed</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></footer>
+</body>
+</html>

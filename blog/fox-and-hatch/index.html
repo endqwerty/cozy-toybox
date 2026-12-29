@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The fox, the hatch and 828 frames · Cozy Toybox</title>
+<meta name="description" content="A fox’s tail poked through a fishing boat’s hatch. A tiny adjustment fixed every pose in our first test. Opening the hatch told a different story.">
+<link rel="icon" href="../../icon.png">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../blog/journal.css">
+<link rel="alternate" type="application/atom+xml" title="Cozy Toybox Engineering" href="../../blog/feed.xml">
+</head>
+<body>
+<nav aria-label="Main"><a href="../../index.html"><img src="../../icon.png" width="144" height="144" alt="">Cozy Toybox</a><a href="../../blog/" aria-current="true">Blog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></nav>
+<main>
+<article>
+<header><div class="meta">Animation <time datetime="2026-12-29">Dec 29, 2026</time></div><h1>The fox, the hatch and 828 frames</h1><img src="../fox.svg" width="540" height="332" alt="A fox on a trawler with a mesh drawn over its tail beside a hinged hatch."></header>
+<p>In Little World, you can greet a fox on a fishing boat, open the hatch and find a crab. If you watch the fox instead of the crab, you might spot a problem. Its tail can pass through the wooden lid.</p>
+
+<p>That trawler appears in 13 of the game's 300 worlds. We picked world 173 and stepped through 204 poses with the hatch shut. The tail crossed the lid in 191 of them. Raising the entire fox would lift its paws off the deck. We tried nudging just the tail joint upward by 0.1 units in the fox's own coordinate system.</p>
+
+<h2>Checking rays and triangles</h2>
+
+<p>The fox is a mesh of triangles. When a joint moves, the vertices attached to it move too. That gave us a second question to answer. If we lifted the tail clear of the lid, would it still meet the coat?</p>
+
+<p>The first test followed 224 vertices in the tail. For each one we checked the short vertical line running down to it from one unit above. If that line hit the closed lid, we counted the pose as a failure. We sampled 12 times a second while the fox stood on deck and then greeted us. After the lift, all 204 poses passed.</p>
+
+<p>That left the most interesting part of the animation untested. What happens when the lid moves?</p>
+
+<p>We recorded the geometry twice, once with the original tail and once with the adjustment. We sampled the fox at rest 12 times a second. We switched to 60 samples a second as we greeted the fox, opened the hatch, retrieved the crab and closed the hatch. A small C++ program compared the triangles of the moving parts at each of 828 matching moments.</p>
+
+<figure>
+<div class="measure"><span>Original position</span><strong>452 / 828</strong></div><div class="track" aria-hidden="true"><span style="width:54.589%"></span></div>
+<div class="measure"><span>Raised tail</span><strong>15 / 828</strong></div><div class="track" aria-hidden="true"><span style="width:1.812%"></span></div>
+<figcaption>Frames with a tail and lid intersection out of 828 matched samples in each run. The animation phases used different sampling rates, so the bars show counts, not elapsed time.</figcaption></figure>
+
+<h2>Measured intersections across all phases</h2>
+
+<p>The original tail crossed the lid in 452 samples. With the adjustment, 15 still crossed. All 15 came from moments that already had a crossing. Three were during opening and twelve were during closing, when the spring that drives the lid carries it past its resting point and back.</p>
+
+<p>The tail stayed clear of the hull in both runs. And the attachment held. Even in the pose with the least overlap, we found 118 pairs of intersecting triangles between the tail and the belly.</p>
+
+<h2>Measured intersections and player visibility</h2>
+
+<p>The opening overlap lasted just three samples at 60 frames a second. A test that checks every twelfth of a second could step right over an event that short. It could also miss a sideways graze if none of the vertical lines hit the lid.</p>
+
+<p>The triangle test has the opposite limitation. It can flag contact that the rim of the hatch hides from the camera. That matters when deciding whether to change the way the hatch springs back. Slowing the lid to fix a detail nobody can see might make every tap feel worse.</p>
+
+<h2>Scope of the check</h2>
+
+<p>We tested a single interaction sequence in world 173. The other twelve trawlers and rapid taps while the lid bounces need separate checks. The next step is to look at the fifteen remaining moments from the player's camera, with the game's lighting. That's the evidence we need before deciding whether the hatch itself needs work.</p>
+</article>
+<aside class="more" aria-label="More engineering notes"><div class="kicker">Read next</div>
+<a href="../four-seconds/">Four seconds of rendering in a six-minute build →</a>
+<a href="../">All engineering notes</a></aside>
+</main>
+<footer><span>© 2026 Cozy Toybox</span><a href="../../blog/feed.xml">Atom feed</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></footer>
+</body>
+</html>
