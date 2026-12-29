@@ -15,6 +15,10 @@
 <nav aria-label="Main"><a href="../index.html"><img src="../icon.png" width="144" height="144" alt="">Cozy Toybox</a><a href="../blog/" aria-current="page">Blog</a><a href="../support.html">Support</a><a href="../privacy.html">Privacy</a></nav>
 <main>
 <header class="mast"><div class="kicker">Cozy Toybox</div><h1>Engineering notes</h1><p>How we build, test and tune a small collection of games for iPhone.</p></header>
+<a class="story" href="joint-cache/">
+<img src="joints.svg" width="540" height="332" alt="">
+<div><div class="meta">Engine performance <time datetime="2026-12-29">Dec 29, 2026</time></div><h2>The cache that won every pose test and still lost</h2><p>Three changes to the way we pose characters won all ten paired tests of the animation loop. We left the code out of the game. Here’s the measurement that changed our minds.</p><span class="read">Read the story →</span></div>
+</a>
 <a class="story" href="four-seconds/">
 <img src="frames.svg" width="540" height="332" alt="">
 <div><div class="meta">Build performance <time datetime="2026-12-29">Dec 29, 2026</time></div><h2>Four seconds of rendering in a six-minute build</h2><p>We timed 44 pictures of a harbor and found most of the wait happened before the first frame. To find out whether we could share a build, we had to compare a splash with itself.</p><span class="read">Read the story →</span></div>

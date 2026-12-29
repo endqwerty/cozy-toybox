@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 332">
+<defs>
+<linearGradient id="night" x2=".85" y2="1"><stop stop-color="#17474e"/><stop offset="1" stop-color="#142039"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#97d8cf" opacity=".3"/></pattern>
+<g id="toy">
+<path fill="#eb8551" d="M59 220Q103 216 113 173T172 112Q184 203 134 230T59 240Z"/>
+<path fill="#ffe1b6" d="M115 168Q130 123 172 112Q178 156 168 176L150 163L143 180Z"/>
+<path d="M29 203L15 254M71 203L85 254" stroke="#b95542" stroke-width="29" stroke-linecap="round"/>
+<path d="M25 144L-15 180M75 144L109 100" stroke="#ee9254" stroke-width="25" stroke-linecap="round"/>
+<rect x="9" y="112" width="82" height="113" rx="39" fill="#de7147"/>
+<ellipse cx="50" cy="176" rx="28" ry="36" fill="#ffe1b6"/>
+<path fill="#ffad65" d="M-13 89Q-13 35 -6 10Q-3 2 5 8L32 30Q50 26 68 30L95 8Q103 2 106 10Q113 35 113 89Q110 128 50 133Q-10 128 -13 89"/>
+<path fill="#ffe6c0" d="M-13 87Q14 77 50 110Q86 77 113 87Q110 128 50 133Q-10 128 -13 87"/>
+<path d="M19 71v6M81 71v6M44 101Q50 111 56 101Z" fill="#352335" stroke="#352335" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</defs>
+<rect width="540" height="332" fill="url(#night)"/><rect width="540" height="332" fill="url(#dots)"/>
+<ellipse cx="261" cy="292" rx="209" ry="15" fill="#142037" opacity=".65"/>
+<use href="#toy" x="102" y="25"/>
+<use href="#toy" x="327" y="25" opacity=".24"/>
+<g transform="translate(327 25)" fill="#183c48" stroke="#9defd9" stroke-linejoin="round" stroke-width="4">
+<path d="M15 254L50 204L85 254M50 204V88L4 29M50 88L96 29M-15 180L25 144L50 144L75 144L109 100M50 204Q123 246 151 149" fill="none"/>
+<circle cx="15" cy="254" r="7"/><circle cx="85" cy="254" r="7"/><circle cx="50" cy="204" r="9"/><circle cx="50" cy="144" r="7"/><circle cx="50" cy="88" r="10"/><circle cx="4" cy="29" r="6"/><circle cx="96" cy="29" r="6"/><circle cx="-15" cy="180" r="7"/><circle cx="109" cy="100" r="7"/><circle cx="151" cy="149" r="7"/>
+</g></svg>

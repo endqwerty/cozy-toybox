@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The cache that won every pose test and still lost · Cozy Toybox</title>
+<meta name="description" content="Three changes to the way we pose characters won all ten paired tests of the animation loop. We left the code out of the game. Here’s the measurement that changed our minds.">
+<link rel="icon" href="../../icon.png">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../blog/journal.css">
+<link rel="alternate" type="application/atom+xml" title="Cozy Toybox Engineering" href="../../blog/feed.xml">
+</head>
+<body>
+<nav aria-label="Main"><a href="../../index.html"><img src="../../icon.png" width="144" height="144" alt="">Cozy Toybox</a><a href="../../blog/" aria-current="true">Blog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></nav>
+<main>
+<article><header><div class="meta">Engine performance <time datetime="2026-12-29">Dec 29, 2026</time></div><h1>The cache that won every pose test and still lost</h1><img src="../joints.svg" width="540" height="332" alt="A toy fox next to a diagram of its joints."></header>
+<p>How much work does it take for a fox to keep its eyes open? In Little World, we kept telling SceneKit to draw the same open eyes, over and over. In our test, the animation loop had 60 chances a second to repeat itself.</p>
+
+<p>We found the repetition while reading the code that poses each character. The rig has 13 joints. Some move almost constantly, like a swishing tail. Others can go a long time between changes. Between blinks, a resting fox gets the same eye scale on every tick. We added a <code>lastPose</code> record to each joint. Before writing a position, rotation or scale to a SceneKit node, we compared it with the last value we’d sent and skipped the write if they matched.</p>
+<p>We made two other changes in the same patch. We added up the body’s movements before writing its final position, and removed a head position that a later line overwrote. We tested all three changes together, so we can’t say how much time the cache alone saved.</p>
+
+<h2>What if someone else moves the tail?</h2>
+
+<p>The cache knows what the animation loop last wrote. Another piece of code can move the same joint. For example, we <a href="../fox-and-hatch/">raised a fox’s tail</a> to clear a boat hatch. Would the tail stay up when the next pose arrived?</p>
+
+<p>We raised the tail by 0.05 scene units and checked that the offset survived 12 poses. We also tested 256 randomly chosen transforms, checking that writing each one twice gave the same transform and angles as writing it once.</p>
+<p>Then we played two scenes for 720 frames each. One contained 12 figures, the other 25. Every frame, we folded the world-space transforms of the characters’ bones into a running checksum. We compared the two builds’ checksums every 60 frames. All 24 checkpoints matched.</p>
+<p>To check that the test could actually spot a difference, we nudged one character sideways by 0.001 units halfway through a run. The checksums diverged at that checkpoint and stayed different.</p>
+
+<h2>What would convince us to keep the cache?</h2>
+
+<p>We built the original and the candidate once each and ran them in five pairs per scene, alternating which version went first. We rendered offscreen with Metal on a build Mac at 1206 × 2622 pixels with 4× multisampling. These measurements tell us nothing directly about frame rates on an iPhone.</p>
+<p>After 60 warm-up frames we measured 180 rendered frames. Separately, we timed 400 iterations of posing the active, visible figures and flushing the changes to SceneKit. That left 10 figures in the lighter scene and 19 in the busier one. We measured CPU time on the calling thread and GPU time on the command buffer.</p>
+
+<p>We wanted a win we could distinguish from ordinary variation. For each build we took the fastest and slowest of its five median times and measured the distance between them. We used the larger of the two ranges as our spread.</p>
+<p>In both scenes, the patch had to win at least four pairs out of five and the median saving across pairs had to exceed the spread. We required that for both the isolated pose loop and the whole frame on the CPU. We also checked seven metrics at the median and the 90th percentile in each scene. None of those 28 comparisons could get worse by more than its spread.</p>
+
+<h2>Ten wins in the loop</h2>
+
+<p>The pose loop won every pair. In the lighter scene it saved 1.9 microseconds against a spread of 0.3. In the busier scene it saved 3.1 against 1.3. Even the separate step that flushed the changes to SceneKit got faster.</p>
+
+<p>It’s tempting to add the two savings. But the median pose and the median flush can come from different iterations. And the isolated loop leaves out simulation and rendering. We had a better way to answer the question. We’d timed the whole frame.</p>
+<p>On the CPU the patch won four of five pairs in the lighter scene and three of five in the busier scene. Neither gain cleared the spread. The rendering step included render-pass setup, command-buffer creation, encoding and submission. Its median time varied by 31.2 and 106.3 microseconds respectively across runs. We couldn’t pin the variation on a single cause.</p>
+
+<figure><strong>Pose loop</strong><div class="measure"><span>10 figures</span><strong>1.9 µs saved</strong></div><div class="track" aria-hidden="true"><span style="width:54.286%;background:var(--gold)"></span></div><div class="measure"><span>Run-to-run spread</span><strong>0.3 µs</strong></div><div class="track" aria-hidden="true"><span style="width:8.571%;background:#88d5ca"></span></div><div class="measure"><span>19 figures</span><strong>3.1 µs saved</strong></div><div class="track" aria-hidden="true"><span style="width:88.571%;background:var(--gold)"></span></div><div class="measure"><span>Run-to-run spread</span><strong>1.3 µs</strong></div><div class="track" aria-hidden="true"><span style="width:37.143%;background:#88d5ca"></span></div><strong>Whole frame on the CPU</strong><div class="measure"><span>10 figures</span><strong>9.9 µs saved</strong></div><div class="track" aria-hidden="true"><span style="width:9.000%;background:var(--gold)"></span></div><div class="measure"><span>Run-to-run spread</span><strong>30.9 µs</strong></div><div class="track" aria-hidden="true"><span style="width:28.091%;background:#88d5ca"></span></div><div class="measure"><span>19 figures</span><strong>19.2 µs saved</strong></div><div class="track" aria-hidden="true"><span style="width:17.455%;background:var(--gold)"></span></div><div class="measure"><span>Run-to-run spread</span><strong>104.4 µs</strong></div><div class="track" aria-hidden="true"><span style="width:94.909%;background:#88d5ca"></span></div><figcaption>Gold shows the median saving across five pairs. Green shows the larger within-build range. Each section starts at zero. The pose scale ends at 3.5 µs and the whole-frame scale at 110 µs.</figcaption></figure>
+
+<h2>Why we declined the cache</h2>
+
+<p>We’d be adding a second record of where every joint should be. Anyone moving a tail, changing a smile or adding a new gesture would have to think about keeping those records in sync. With the whole-frame savings inside the run-to-run spread, we decided to keep the simpler code. The fox still gets told to keep its eyes open.</p></article>
+<aside class="more" aria-label="More engineering notes"><div class="kicker">Read next</div>
+<a href="../fox-and-hatch/">The fox, the hatch and 828 frames →</a>
+<a href="../">All engineering notes</a></aside>
+</main>
+<footer><span>© 2026 Cozy Toybox</span><a href="../../blog/feed.xml">Atom feed</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></footer>
+</body>
+</html>
