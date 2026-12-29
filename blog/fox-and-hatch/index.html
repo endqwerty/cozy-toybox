@@ -43,7 +43,7 @@
 
 <h2>Measured intersections and player visibility</h2>
 
-<p>The opening overlap lasted just three samples at 60 frames a second. A test that checks every twelfth of a second could step right over an event that short. It could also miss a sideways graze if none of the vertical lines hit the lid.</p>
+<p>We saw the overlap in three consecutive samples as the hatch opened. At 60 samples a second, we could see where it happened, but we couldn’t tell exactly when it began or ended. A test that checks every twelfth of a second could miss it entirely. It could also miss a sideways graze if none of the vertical lines hit the lid.</p>
 
 <p>The triangle test has the opposite limitation. It can flag contact that the rim of the hatch hides from the camera. That matters when deciding whether to change the way the hatch springs back. Slowing the lid to fix a detail nobody can see might make every tap feel worse.</p>
 
