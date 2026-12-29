@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The camera limit that passed 24 checks and still clipped a pinch · Cozy Toybox</title>
+<meta name="description" content="Tightening Little World’s camera edge passed all 24 automated checks at opening, double-tap, and maximum zoom—yet still clipped sideways reach at a 49.4 pinch midpoint.">
+<link rel="icon" href="../../icon.png">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../blog/journal.css">
+<link rel="alternate" type="application/atom+xml" title="Cozy Toybox Engineering" href="../../blog/feed.xml">
+</head>
+<body>
+<nav aria-label="Main"><a href="../../index.html"><img src="../../icon.png" width="144" height="144" alt="">Cozy Toybox</a><a href="../../blog/" aria-current="true">Blog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></nav>
+<main>
+<article>
+<header><div class="meta">Camera &amp; controls <time datetime="2026-12-29">Dec 29, 2026</time></div><h1>The camera limit that passed 24 checks and still clipped a pinch</h1><img src="../pinch.svg" width="540" height="332" alt="A miniature island framed by three zoom boxes, highlighting the intermediate pinch boundary between opening and double-tap zoom."></header>
+<p>In Little World, a player drags across a tiny 3D island at an angle, pinches closer, or double-taps to inspect a roof. When we tightened the camera edge to stop diagonal drags from losing the village on World 16, double-tapping stayed smooth, yet a partial pinch still ran into a wall. Why did double-tap pass every check while a pinch clipped sideways reach?</p>
+
+<p>The camera looks down across a diagonal square world. At opening zoom on World 16, the scale is 38 points per world step. The camera already kept a 60-point padding around the island’s outline for its center, while sampling a vertical slice of that outline extending half a screen above and below center (one full screen tall) to calculate sideways reach. On World 16, that wide vertical slice let five diagonal swipes in either direction push the entire village off the middle of the screen, leaving zero central land cells in view.</p>
+
+<h2>Fixing World 16 broke double-tap</h2>
+
+<p>To keep World 16 framed at opening zoom, we left the existing 60-point center padding alone and narrowed the vertical slice of the outline sampled for sideways reach—down to 60 points above and below center at opening zoom, then blended smoothly back out toward half a screen height on each side as the player zoomed in. After that change, five diagonal swipes each way kept 1 to 4 land cells in the middle of the screen across phone sizes and motion settings.</p>
+
+<p>When we originally blended that vertical slice all the way up to maximum zoom at 95 points per step, a roof panning test immediately failed 4 of 24 checks. At double-tap zoom—1.6 times opening scale, or 60.8 points per step—the cubic blend was still below full strength. Sideways travel along a tall roof collapsed to 294.1 points at shallow indoor pitch and 216.9 points at outdoor pitch, far short of the 665.1 and 445.8 points needed to reach the roof corners.</p>
+
+<p>Changing the blend’s top target from 95 to double-tap zoom at 60.8 turned all 24 automated checks green. Double-tapping reached the full 725.1-point and 505.8-point roof edges with the existing 60-point center padding, and zooming in on World 16 before triggering a hint kept the target inside the screen bounds.</p>
+
+<figure>
+<strong>Indoor pitch (0.4 rad) — roof edge needs 665.1 pt</strong>
+<div class="measure"><span>At 60.8 double-tap (blend to 95, failed)</span><strong>294.1 pt</strong></div><div class="track" aria-hidden="true"><span style="width:40.288%;background:#ff8e72"></span></div>
+<div class="measure"><span>At 49.4 pinch midpoint (blend to 60.8, still fails)</span><strong>392.5 pt</strong></div><div class="track" aria-hidden="true"><span style="width:53.767%;background:#ff8e72"></span></div>
+<div class="measure"><span>Required roof corner reach</span><strong>665.1 pt</strong></div><div class="track" aria-hidden="true"><span style="width:91.110%;background:#88d5ca"></span></div>
+<div class="measure"><span>At 60.8 double-tap (blend to 60.8, passed)</span><strong>725.1 pt</strong></div><div class="track" aria-hidden="true"><span style="width:99.329%;background:var(--gold)"></span></div>
+<strong>Outdoor pitch (0.62 rad) — roof edge needs 445.8 pt</strong>
+<div class="measure"><span>At 60.8 double-tap (blend to 95, failed)</span><strong>216.9 pt</strong></div><div class="track" aria-hidden="true"><span style="width:42.529%;background:#ff8e72"></span></div>
+<div class="measure"><span>At 49.4 pinch midpoint (blend to 60.8, still fails)</span><strong>282.9 pt</strong></div><div class="track" aria-hidden="true"><span style="width:55.471%;background:#ff8e72"></span></div>
+<div class="measure"><span>Required roof corner reach</span><strong>445.8 pt</strong></div><div class="track" aria-hidden="true"><span style="width:87.412%;background:#88d5ca"></span></div>
+<div class="measure"><span>At 60.8 double-tap (blend to 60.8, passed)</span><strong>505.8 pt</strong></div><div class="track" aria-hidden="true"><span style="width:99.176%;background:var(--gold)"></span></div>
+<figcaption>Sideways pan reach in points on a 432 × 638 viewport. Coral bars fall short of the green required roof corner; gold clears it with the existing 60-point center padding. Indoor bars use a 730 pt scale; outdoor bars use a 510 pt scale.</figcaption>
+</figure>
+
+<h2>What still fails at 49.4</h2>
+
+<p>Even with all 24 checks green, the test suite had jumped straight from opening zoom at 38.0 to double-tap zoom at 60.8 and maximum zoom at 95.0. A real finger pinch can stop anywhere in between—including 49.4 points per step, which is 1.3 times opening zoom and the exact midpoint of that cubic blend.</p>
+
+<p>At 49.4 on a 432-by-638 viewport over a 20-step-wide roof, an offline geometry calculation shows half the screen projecting onto 16.58 world steps on each side of center at indoor pitch and 11.11 steps on each side at outdoor pitch. Because the cubic curve evaluates to 0.5 at the midpoint, the camera samples only 9.85 steps above and below center indoors and 6.60 steps above and below center outdoors. Pushing up to the top roof corner clips maximum sideways pan down to 392.5 points indoors (272.5 points short of the 665.1-point edge) and 282.9 points outdoors (162.9 points short of the 445.8-point edge).</p>
+
+<p>Worse, 49.4 is also the exact threshold where double-tap reverses direction. Pinching just past 49.4 means a double tap zooms back home to the whole island, leaving the player unable to double-tap up to 60.8 for full sideways reach.</p>
+
+<h2>Offline math and an ongoing experiment</h2>
+
+<p>The 24 green sideways checks covered the double-tap revision in an offline Swift stage test, an earlier run checked 8,380 gesture math cases, and the 49.4 shortfall comes from offline geometry calculation alone—none of these ran on a physical iPhone. Scripted swipes jump cleanly to fixed scales and constant-rate steps, while real thumbs land on arbitrary pinch scales like 49.4 with live inertia. This camera experiment remains ongoing and unshipped while we look for a boundary rule that preserves full sideways reach across pinches as well as taps.</p>
+</article>
+<aside class="more" aria-label="More engineering notes"><div class="kicker">Read next</div>
+<a href="../fox-and-hatch/">The fox, the hatch and 828 frames →</a>
+<a href="../replay-fixtures/">Cutting a gigabyte of test writes to 12.7 MB →</a>
+<a href="../">All engineering notes</a></aside>
+</main>
+<footer><span>© 2026 Cozy Toybox</span><a href="../../blog/feed.xml">Atom feed</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></footer>
+</body>
+</html>

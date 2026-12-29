@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Keeping a player’s place when a save file breaks · Cozy Toybox</title>
+<meta name="description" content="How Cozy Toybox isolates unreadable save files, survives clock setbacks, rebuilds lost journeys, and recovers original boards without wiping progress.">
+<link rel="icon" href="../../icon.png">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../blog/journal.css">
+<link rel="alternate" type="application/atom+xml" title="Cozy Toybox Engineering" href="../../blog/feed.xml">
+</head>
+<body>
+<nav aria-label="Main"><a href="../../index.html"><img src="../../icon.png" width="144" height="144" alt="">Cozy Toybox</a><a href="../../blog/" aria-current="true">Blog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></nav>
+<main>
+<article>
+<header><div class="meta">Reliability · Retrospective <time datetime="2026-12-29">Dec 29, 2026</time></div><h1>Keeping a player’s place when a save file breaks</h1><img src="../saves.svg" width="540" height="332" alt="A cracked save card set aside into a numbered backup slot beside a fresh replacement board."></header>
+<p>What happens when a puzzle save file breaks halfway through a write, gets locked while the phone is asleep, or comes from a newer build than the one reading it? In Cozy Toybox, our goal is simple: no bad moment or app update should silently wipe a player’s progress.</p>
+
+<p>When JSON fails to decode, the save store sets damaged files aside under numbered backup names and rebuilds missing state from whatever good pieces remain on disk.</p>
+
+<h2>Keeping aside bytes alive until they decode again</h2>
+
+<p>When a save file fails to open because of a read error or temporary lock, the store sets it aside with a sequential <code>.unreadable</code> suffix. When bytes can be read from disk but fail to decode as JSON—such as a truncated write or a newer world format opened by an older build—they are set aside as <code>.broken</code> before a fresh board is placed at the main path. A decodable backup does not universally replace a usable main file; on a later launch, the store restores the newest decodable backup when the main file is missing or unusable, or in the special finished-world case below.</p>
+
+<p>That order matters when a player opens an affected board right away. In Little World, if a finished village becomes temporarily unreadable or undecodable, a player might tap into a fresh copy and make one new move before the original file can be decoded again. When the backup decodes as finished, the store writes that finished world back atomically and deletes the backup only on success. In the separate duplicate-cleanup branch, the store removes an aside copy only when it compares equal to the main file’s decoded store value—looked up through the store, which can return a pending in-memory write after a disk refusal rather than guaranteeing a fresh disk readback.</p>
+
+<h2>Numbered backups and bounded levels</h2>
+
+<p>Earlier designs relied on file dates, which break if a phone’s clock moves backward. Numbered nine-digit suffixes order kept backups safely regardless of system time, and if a rebuilt journey finds valid board files past the old furthest level, those boards still count as real progress.</p>
+
+<p>To keep corrupted numbers from hanging the level picker, the journey decoder clamps level numbers below 1 up to 1 and rejects anything above 99,999 as file damage. When scanning the folder, it ignores lookalike filenames and accepts only exact game-and-number pairs between 1 and 99,999. Our default test pass slices real journey files at every single byte cut, and samples board files across both ends and every 23rd byte between to verify partial files stay safe.</p>
+
+<figure>
+<ol class="steps">
+<li><strong>1. Read error vs. undecodable bytes</strong>Read errors move aside under a numbered <code>.unreadable</code> suffix; readable bytes that fail JSON decoding move aside as <code>.broken</code>. A decodable backup does not universally replace a usable main file: a finished Little World restore writes back atomically and deletes the backup on success, while the separate duplicate-cleanup branch compares decoded store values via lookup (which can return pending in-memory writes after a disk refusal, with no guaranteed disk readback).</li>
+<li><strong>2. Clock set back or bad level number</strong>Nine-digit sequential names ignore wall-clock time; level numbers below 1 clamp to 1, while numbers above 99,999 are rejected as damage and rebuilt from valid board files.</li>
+<li><strong>3. Missing journey file</strong>Progress rebuilds from surviving boards: with an unfinished board 7, a single peek at level 200 leaves inferred furthest at 7, while two consecutive boards at 200 and 201 promote it. If that inferred furthest board is already won, staying on just-won 7 restores 7—whereas if 7 is won, 200 is last played, and the game advances on win, furthest advances to 8.</li>
+<li><strong>4. Shifted catalog order</strong>A damaged Little Traffic save at slot 117 still holding catalog number 9 recovers board 9 back into slot 117, leaving the damaged file aside as <code>.broken</code>.</li>
+</ol>
+<figcaption>Four save-recovery paths verified across Cozy Toybox’s save test suite and historical build fixtures.</figcaption>
+</figure>
+
+<h2>Rebuilding a lost journey and preserving catalog identity</h2>
+
+<p>If a game’s journey file disappears completely, the store reconstructs both the player’s last board and the furthest level reached from the surviving board files. It first filters out isolated visits to infer furthest reached: with an unfinished board 7, peeking once at level 200 leaves inferred furthest at 7, while saving two consecutive boards at 200 and 201 promotes it forward. Then, if that inferred furthest board is already won, furthest advances to the next level only when the last-played board is a different level and the game advances on win—so staying on a just-won board 7 restores 7, whereas a won board 7 with level 200 last played advances to 8.</p>
+
+<p>Even a single surviving field inside a damaged board can save the right level. When Little Traffic’s level order shifted, a broken save at slot 117 still carried its original catalog number 9 in JSON. By decoding only that bounded integer field—and rejecting zero, strings, or absurdly large numbers—recovery deals the original parking lot 9 back into slot 117 even after a different puzzle took that slot.</p>
+</article>
+<aside class="more" aria-label="More engineering notes"><div class="kicker">Read next</div>
+<a href="../always-winnable/">Keeping puzzles winnable across three very different games →</a>
+<a href="../replay-fixtures/">Cutting a gigabyte of test writes to 12.7 MB →</a>
+<a href="../">All engineering notes</a></aside>
+</main>
+<footer><span>© 2026 Cozy Toybox</span><a href="../../blog/feed.xml">Atom feed</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></footer>
+</body>
+</html>

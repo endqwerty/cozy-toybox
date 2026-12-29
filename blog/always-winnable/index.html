@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Keeping puzzles winnable across three very different games · Cozy Toybox</title>
+<meta name="description" content="How reversible rules, live route search, and hint-only catalog tests keep Ducklings, Boba Bar, and Little Traffic winnable—and how later rule changes reshaped Ducklings.">
+<link rel="icon" href="../../icon.png">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../blog/journal.css">
+<link rel="alternate" type="application/atom+xml" title="Cozy Toybox Engineering" href="../../blog/feed.xml">
+</head>
+<body>
+<nav aria-label="Main"><a href="../../index.html"><img src="../../icon.png" width="144" height="144" alt="">Cozy Toybox</a><a href="../../blog/" aria-current="true">Blog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></nav>
+<main>
+<article>
+<header><div class="meta">Game design &amp; proofs · Retrospective <time datetime="2026-12-29">Dec 29, 2026</time></div><h1>Keeping puzzles winnable across three very different games</h1><img src="../winnable.svg" width="540" height="332" alt="A stylized pond with ducklings following a dashed path toward a nest, beside a blocked pocket marked with a cross."></header>
+<p>Every puzzle in Cozy Toybox shares one design rule: the player should never be left stranded with no way forward, with no timers and no lives. Keeping that promise across very different mechanics taught us three distinct ways to verify that a board stays winnable—and showed how changing a single rule changes what “no dead ends” means.</p>
+
+<h2>Building reversibility into the original 40 ponds—and what changed later</h2>
+
+<p>Our earliest prototypes for Ducklings tested stepping stones and sliding logs. Free stepping stones made every path trivial, and sliding logs created one-way traps that needed a long explanation. Switching to a snake-like line of ducklings—where each duckling steps into the cell left by the one ahead—made the line itself the spatial puzzle.</p>
+
+<p>On the first 40 pond layouts, letting either end of the line lead meant the last duckling could pull the whole family backward out of a tight corner. A state-space check covering up to 80,000 reachable positions per pond confirmed zero dead ends across all 40 original layouts, and a later survey under those bidirectional controls checked 517,011 positions with zero stuck states.</p>
+
+<p>Later ponds (6 through 60) changed the steering rule to forward-only movement so the line feels more like a mother duck leading her brood. Under that changed rule, a player <em>can</em> turn into a pocket with no way out—so the game warns before the turn, names the blocked state plainly, and offers Undo or Start over right away.</p>
+
+<figure>
+<div class="triptych">
+<figure><img src="duck-warning.jpg" width="640" height="1319" loading="lazy" alt="Ducklings pond 6 showing an orange cross warning on a turn that would trap the line."><figcaption>The cross warns that this turn will block the way home.</figcaption></figure>
+<figure><img src="duck-closed.jpg" width="640" height="1319" loading="lazy" alt="Ducklings pond 6 showing the No way home banner with Undo and Start over buttons."><figcaption>Take the turn anyway and you can undo it or start over.</figcaption></figure>
+<figure><img src="duck-safe.jpg" width="640" height="1319" loading="lazy" alt="Ducklings pond 6 completed with the mother duck and five ducklings resting in the nest."><figcaption>On another route, the whole family gets home.</figcaption></figure>
+</div>
+<figcaption>Later simulator captures from Ducklings pond 6 under the changed forward-only rule (ponds 6–60), distinct from the original 40 bidirectional ponds where either end could lead. The third frame shows a separate successful route after restarting.</figcaption>
+</figure>
+
+<h2>Checking the whole board live on every move</h2>
+
+<p>Boba Bar mixes hidden drink layers, two-layer small cups, six-layer tall glasses, and pour-only teapots. One careless pour can genuinely deadlock a board. To supply trustworthy hints and detect stuck boards without spoiling hidden layers, we added a fast whole-board route search; when a player follows a hint, the cached route simply advances to its next step, while “Finish a drink” remains a separate rescue action.</p>
+
+<p>The solver peeks at hidden layers strictly to find a winning pour if a route remains and never reveals what is buried underneath. Tested across 300 levels after random careless moves—covering 1,200 boards in all—the route search finished in at most 414 steps, fast enough to run live and matching an exhaustive brute-force check across 40 seeded boards.</p>
+
+<h2>Testing whether hints alone can finish every board</h2>
+
+<p>Even when a level has a valid solution on paper, a short-sighted hint can still walk a player into a dead end. On Little Traffic level 217, every car was visible on screen, yet following the hint button step by step steered straight into a jam.</p>
+
+<p>Proving a level has a winning path in a solver is one check. Running the actual hint loop from start to finish is another. We swapped level 217 (the hint dead end) alongside 11 other boards replaced for difficulty, and added a full-catalog test that plays every board solely by repeating the hint and tapping that car until the lot clears—verifying that hints alone win all 292 levels in the resulting catalog.</p>
+</article>
+<aside class="more" aria-label="More engineering notes"><div class="kicker">Read next</div>
+<a href="../damaged-saves/">Keeping a player’s place when a save file breaks →</a>
+<a href="../joint-cache/">The cache that won every pose test and still lost →</a>
+<a href="../">All engineering notes</a></aside>
+</main>
+<footer><span>© 2026 Cozy Toybox</span><a href="../../blog/feed.xml">Atom feed</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></footer>
+</body>
+</html>

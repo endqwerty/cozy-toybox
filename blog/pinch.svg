@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 332">
+<defs>
+<linearGradient id="bg" x2=".85" y2="1"><stop stop-color="#17474e"/><stop offset="1" stop-color="#142039"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#97d8cf" opacity=".3"/></pattern>
+</defs>
+<rect width="540" height="332" fill="url(#bg)"/><rect width="540" height="332" fill="url(#dots)"/>
+<polygon points="270,54 446,166 270,278 94,166" fill="#23484f" stroke="#5b8e93" stroke-width="3"/>
+<polygon points="270,90 388,166 270,242 152,166" fill="#3a6058" stroke="#88d5ca" stroke-width="2.5"/>
+<rect x="242" y="132" width="56" height="44" rx="8" fill="#d97b54"/>
+<polygon points="234,136 270,104 306,136" fill="#ffc481"/>
+<circle cx="212" cy="176" r="16" fill="#e69cb1"/><circle cx="328" cy="158" r="14" fill="#f0b2c4"/>
+<rect x="116" y="42" width="308" height="248" rx="18" fill="none" stroke="#88d5ca" stroke-width="2.5" stroke-dasharray="8 7" opacity=".75"/>
+<rect x="172" y="80" width="196" height="172" rx="16" fill="none" stroke="#ff8e72" stroke-width="3.5"/>
+<rect x="206" y="102" width="128" height="128" rx="14" fill="none" stroke="#ffc481" stroke-width="3"/>
+<path d="M150 166h-26m10-10-10 10 10 10M390 166h26m-10-10 10 10-10 10" fill="none" stroke="#ffc481" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="172" cy="80" r="6" fill="#ff8e72"/><circle cx="368" cy="252" r="6" fill="#ff8e72"/>
+</svg>

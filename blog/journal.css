@@ -25,6 +25,13 @@ figcaption {font-size:.92rem;color:var(--muted);margin-top:1rem}
 .track {height:.58rem;background:#4a3641;overflow:hidden;border-radius:1rem;margin:.35rem 0 1rem}
 .track span {display:block;height:100%;background:var(--gold)}
 .track:last-of-type span {background:#88d5ca}
+.triptych {display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
+.triptych figure {margin:0;border:0;padding:0}
+.triptych img {display:block;width:100%;height:auto;border-radius:.75rem}
+.triptych figcaption {font-size:.84rem;margin-top:.5rem;line-height:1.45}
+.steps {list-style:none;padding:0;margin:0;display:grid;gap:.85rem}
+.steps li {background:#2b1f29;border:1px solid var(--edge);border-radius:.75rem;padding:.75rem .95rem;font-size:.94rem;line-height:1.5}
+.steps strong {color:var(--gold);display:block;margin-bottom:.15rem}
 .more {max-width:39rem;margin:auto;border-top:1px solid var(--edge);padding-top:1.5rem}
 .more a {display:block;width:fit-content;margin:.6rem 0}
 footer {margin-top:2rem}
@@ -33,4 +40,5 @@ footer {margin-top:2rem}
 .meta {gap:.6rem}
 .mast {padding-bottom:1.8rem}
 article p,article li {font-size:1rem}
+.triptych {grid-template-columns:1fr;gap:1.25rem}
 }

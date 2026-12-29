@@ -15,6 +15,22 @@
 <nav aria-label="Main"><a href="../index.html"><img src="../icon.png" width="144" height="144" alt="">Cozy Toybox</a><a href="../blog/" aria-current="page">Blog</a><a href="../support.html">Support</a><a href="../privacy.html">Privacy</a></nav>
 <main>
 <header class="mast"><div class="kicker">Cozy Toybox</div><h1>Engineering notes</h1><p>How we build, test and tune a small collection of games for iPhone.</p></header>
+<a class="story" href="replay-fixtures/">
+<img src="replay.svg" width="540" height="332" alt="">
+<div><div class="meta">Test infrastructure <time datetime="2026-12-29">Dec 29, 2026</time></div><h2>Cutting a gigabyte of test writes to 12.7 MB</h2><p>A four-case bug-replay check wrote 1,022.7 MB of logical bytes in RAM. Sharing one sparse checkout cut it to 12.7 MB—and taught us where HEAD and working-tree files split.</p><span class="read">Read the story →</span></div>
+</a>
+<a class="story" href="pinch-camera/">
+<img src="pinch.svg" width="540" height="332" alt="">
+<div><div class="meta">Camera &amp; controls <time datetime="2026-12-29">Dec 29, 2026</time></div><h2>The camera limit that passed 24 checks and still clipped a pinch</h2><p>Tightening Little World’s camera edge passed all 24 checks at opening, double-tap, and maximum zoom—yet still clipped sideways reach at a 49.4 pinch midpoint.</p><span class="read">Read the story →</span></div>
+</a>
+<a class="story" href="damaged-saves/">
+<img src="saves.svg" width="540" height="332" alt="">
+<div><div class="meta">Reliability · Retrospective <time datetime="2026-12-29">Dec 29, 2026</time></div><h2>Keeping a player’s place when a save file breaks</h2><p>How Cozy Toybox sets unreadable saves aside under numbered backups, survives clock setbacks, rebuilds lost journeys, and recovers original boards.</p><span class="read">Read the story →</span></div>
+</a>
+<a class="story" href="always-winnable/">
+<img src="winnable.svg" width="540" height="332" alt="">
+<div><div class="meta">Game design &amp; proofs · Retrospective <time datetime="2026-12-29">Dec 29, 2026</time></div><h2>Keeping puzzles winnable across three very different games</h2><p>Reversible ponds, live route search, and hint-only catalog checks—plus how changing Ducklings to forward-only steering reshaped dead-end handling.</p><span class="read">Read the story →</span></div>
+</a>
 <a class="story" href="joint-cache/">
 <img src="joints.svg" width="540" height="332" alt="">
 <div><div class="meta">Engine performance <time datetime="2026-12-29">Dec 29, 2026</time></div><h2>The cache that won every pose test and still lost</h2><p>Three changes to the way we pose characters won all ten paired tests of the animation loop. We left the code out of the game. Here’s the measurement that changed our minds.</p><span class="read">Read the story →</span></div>

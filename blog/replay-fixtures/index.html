@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cutting a gigabyte of test writes to 12.7 MB · Cozy Toybox</title>
+<meta name="description" content="A four-case bug-replay check wrote 1,022.7 MB of logical bytes in RAM. Sharing one sparse checkout cut it to 12.7 MB—and taught us where HEAD and working-tree files split.">
+<link rel="icon" href="../../icon.png">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../blog/journal.css">
+<link rel="alternate" type="application/atom+xml" title="Cozy Toybox Engineering" href="../../blog/feed.xml">
+</head>
+<body>
+<nav aria-label="Main"><a href="../../index.html"><img src="../../icon.png" width="144" height="144" alt="">Cozy Toybox</a><a href="../../blog/" aria-current="true">Blog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></nav>
+<main>
+<article>
+<header><div class="meta">Test infrastructure <time datetime="2026-12-29">Dec 29, 2026</time></div><h1>Cutting a gigabyte of test writes to 12.7 MB</h1><img src="../replay.svg" width="540" height="332" alt="Four stacked repository copies narrowing into one sparse checkout feeding four small private home folders."></header>
+<p>Cozy Toybox tests its own test scripts using fake repositories, stubbed tools, and real bug replays. When we metered how much data each self-test group wrote inside a RAM filesystem, one four-case replay check stood out. Why did replaying a single bug write 1,022.7 MB of logical bytes?</p>
+
+<p>The self-test runner tracks logical writes in decimal megabytes across 39 default test groups by reading each process’s character-write counter—which counts bytes written to pipes as well as files, and can double-count transfers through <code>rsync</code>. Before our change, the replay group wrote 1,022.7 MB—nearly twice as much as the next-largest group at 544.2 MB—out of 3,988.0 MB summed across all 39 rows.</p>
+
+<h2>Four full clones for four small answers</h2>
+
+<p>The replay suite checks whether our fault harness catches real historical bugs, such as an undo bug in Bus Stop. It runs four short cases with a stubbed runner script: one checks that a cured bug still passes, one checks that a returning bug fails, one catches a test that never triggered the fault on old code, and one catches a run that stops early.</p>
+
+<p>Each of those four cases used to call a shared clone helper. Every call cloned the full repository, copied all test scripts and stand-in frameworks into the clone, copied the full fault directory, and created a fresh Git commit before running the harness. The fault harness then copied the tree again to keep a clean backup and unpacked the old commit’s source files into a separate cache folder inside that case’s home directory.</p>
+
+<p>None of those four cases actually edited the game code. Each one only checked a small pair of sentinel files and a stubbed script.</p>
+
+<h2>One sparse checkout and four private homes</h2>
+
+<p>We switched the replay group from four full clones to one sparse repository with no initial checkout. It restores only the two files the fault harness checks—a stage file that proves the game exists and the core package manifest—directly from <code>HEAD</code>, then copies only the three replay and counting scripts from the working tree.</p>
+
+<p>All four cases share that single sparse repository, and each case gets its own private home directory holding only its tiny stubbed runner script and isolated replay cache. In the full 39-group meter, logical writes for the replay group dropped from 1,022.7 MB to 12.7 MB—1,010.0 MB fewer logical writes—while all 1,106 self-test cases and 969 rule tests passed with zero errors.</p>
+
+<figure>
+<div class="measure"><span>Replay group before (4 full clones)</span><strong>1,022.7 MB</strong></div><div class="track" aria-hidden="true"><span style="width:100.000%;background:var(--gold)"></span></div>
+<div class="measure"><span>Next-largest test group</span><strong>544.2 MB</strong></div><div class="track" aria-hidden="true"><span style="width:53.212%;background:#88d5ca"></span></div>
+<div class="measure"><span>Replay group after (1 sparse checkout)</span><strong>12.7 MB</strong></div><div class="track" aria-hidden="true"><span style="width:1.242%;background:var(--gold)"></span></div>
+<figcaption>Logical decimal megabytes written in the full 39-group self-test meter (same 1,022.7 MB scale; 1,010.0 MB fewer logical writes for replays). The counter includes pipes and possible <code>rsync</code> double counts; storage wear is not measured.</figcaption>
+</figure>
+
+<h2>What comes from HEAD and what happens when it is missing</h2>
+
+<p>Splitting a fixture between <code>HEAD</code> and the working tree changes what each test actually reads. Our first prototype copied all five files from the working tree; that broke isolation because uncommitted edits replaced committed <code>HEAD</code> inputs, and deleting either sentinel file crashed the test outright.</p>
+
+<p>Restoring the two sentinel files directly from <code>HEAD</code> while copying the three replay scripts from the working tree fixed both problems, with a clear boundary: edits to the replay harness take effect immediately, uncommitted edits to the two sentinel files are ignored, and a brand-new game file that is not yet in <code>HEAD</code> will fail until committed.</p>
+
+<h2>Tradeoffs and why we make no speed claim</h2>
+
+<p>Sharing one sparse fixture cuts 1,010.0 MB of logical writes, yet it trades away independence. All four cases now share one repository directory sequentially, and if the fault runner ever starts inspecting another directory in the app or core package, the sparse file list will fail until updated.</p>
+
+<p>We also make no claim about wall-clock speedup from this full-suite meter. The meter counts logical write bytes—including pipes and possible <code>rsync</code> double counts—inside an in-memory filesystem across a single unisolated run, with no paired timing runs or per-group clocks. Measuring 12.7 MB against 1,022.7 MB proves we eliminated 1,010.0 MB of logical writes in the replay fixture, and nothing more.</p>
+</article>
+<aside class="more" aria-label="More engineering notes"><div class="kicker">Read next</div>
+<a href="../pinch-camera/">The camera limit that passed 24 checks and still clipped a pinch →</a>
+<a href="../four-seconds/">Four seconds of rendering in a six-minute build →</a>
+<a href="../">All engineering notes</a></aside>
+</main>
+<footer><span>© 2026 Cozy Toybox</span><a href="../../blog/feed.xml">Atom feed</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a></footer>
+</body>
+</html>
